@@ -1,0 +1,21 @@
+[package]
+name = "lottie-wit-wasm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Lottie/dotLottie 动画渲染域 WASI Component 提供方(velato 内核 + echodawn:canvas 词汇输出)"
+repository = "https://github.com/LimpuAI/lottie-canvas-rs"
+
+[dependencies]
+wit-bindgen = "0.57"
+velato = "0.12"
+# velato 传递引入 vello(default features 含 wgpu 29)— 本 crate 仅消费其
+# kurbo/peniko 几何与色彩类型,裁掉 wgpu 以保 wasm32-wasip2 可编译
+vello = { version = "0.10", default-features = false }
+# dotLottie(.lottie)为 zip 容器:deflate 走 miniz_oxide 纯 Rust 后端
+zip = { version = "2", default-features = false, features = ["deflate"] }
+kurbo = "0.13"
+peniko = "0.6"
+
+[lib]
+crate-type = ["cdylib"]

@@ -1,0 +1,42 @@
+/// lottie-viz WIT world definition (v1 — shared drawing vocabulary)
+///
+/// Lottie/dotLottie 动画渲染域提供方。求值内核为 velato(纯 Rust,
+/// RenderSink 解耦求值与渲染);本 world 将每帧求值结果翻译为
+/// `echodawn:canvas/draw@2.0.0` 无损绘制词汇,宿主 translate_canvas_frame
+/// 直接消费 —— 与 deneb/mermaid/ratex 同族(typed 域兄弟,无类型擦除)。
+///
+/// v1 会话形状(constructor + 五方法):
+/// - constructor(source): source 为 lottie JSON 文本字节或 dotLottie(.lottie
+///   zip)字节;解析失败即 trap(宿主 StickyFailure 终态化,对齐三域错误边界)
+/// - update-source: 热替换动画源(成功返回 ok,失败返回错误串,会话保持旧动画)
+/// - resize(width, height): 目标渲染盒(逻辑像素);guest 内部做 contain
+///   fit(等比缩放 + 居中),宿主零 letterbox 数学
+/// - duration: 动画总时长(秒)= (op - ip) / fr;宿主进度条/SceneHold 消费
+/// - render(t): t ∈ [0,1] 归一化相位(对齐三域 Tier 1 时间模型);
+///   返回 layers + intrinsic 尺寸(后验,供宿主定形)
+///
+/// v1 已知降级(记录于 echodawn .specs/animation-players):
+/// - 图层 alpha 经 alpha-bake 烘入颜色(fill/stroke/渐变 stop 同乘);
+/// - 非 Normal blend、clip/matte 层、radial/sweep 渐变(取首停止纯色)、
+///   位图 image asset、文本层 —— 均跳过不中断整帧;
+/// - 路径渐变填充受宿主 translate 层既有限制(首停止纯色近似)。
+package lottie:viz@1.0.0;
+
+interface lottie-renderer {
+    use echodawn:canvas/draw@2.0.0.{layer};
+
+    /// 渲染结果(尺寸后验:width/height = 动画 intrinsic,逻辑像素)
+    record render-result { layers: list<layer>, width: f64, height: f64 }
+
+    resource lottie {
+        constructor(source: list<u8>);
+        update-source: func(source: list<u8>) -> result<_, string>;
+        resize: func(width: f64, height: f64);
+        duration: func() -> f64;
+        render: func(t: f64) -> result<render-result, string>;
+    }
+}
+
+world lottie-viz {
+    export lottie-renderer;
+}
