@@ -2,7 +2,7 @@
 ///
 /// Lottie/dotLottie 动画渲染域提供方。求值内核为 velato(纯 Rust,
 /// RenderSink 解耦求值与渲染);本 world 将每帧求值结果翻译为
-/// `echodawn:canvas/draw@2.0.0` 无损绘制词汇,宿主 translate_canvas_frame
+/// `echodawn:canvas/draw@2.1.0` 无损绘制词汇,宿主 translate_canvas_frame
 /// 直接消费 —— 与 deneb/mermaid/ratex 同族(typed 域兄弟,无类型擦除)。
 ///
 /// v1 会话形状(constructor + 五方法):
@@ -23,7 +23,7 @@
 package lottie:viz@1.0.0;
 
 interface lottie-renderer {
-    use echodawn:canvas/draw@2.0.0.{layer};
+    use echodawn:canvas/draw@2.1.0.{layer};
 
     /// 渲染结果(尺寸后验:width/height = 动画 intrinsic,逻辑像素)
     record render-result { layers: list<layer>, width: f64, height: f64 }
