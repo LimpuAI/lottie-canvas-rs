@@ -63,6 +63,9 @@ impl FrameSink {
             kind: "data".to_string(),
             dirty: true,
             z_index: 0,
+            // canvas@2.1.0 layer-opts（层不透明度/混合/裁剪）：lottie 渲染
+            // 经 alpha-bake 烘入颜色，层级 opts 语义面外（None = 宿主缺省）。
+            opts: None,
             commands: self.commands,
         }
     }
@@ -142,6 +145,9 @@ impl RenderSink for FrameSink {
             group_depth: 0,
             id: None,
             anims: Vec::new(),
+            // canvas@2.1.0 沿路径弧长渐变：lottie 翻译面不支持（渐变走
+            // fill-stop 烘焙），None = 不发射该指令形态。
+            fill_gradient_along: None,
         });
     }
 
